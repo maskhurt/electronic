@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin – Shop Manager</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f5f8fe;color:#1b1b1b;line-height:1.5}
+.wrap{max-width:900px;margin:0 auto;padding:20px}
+h1{font-size:1.4rem;margin:0}h2{font-size:1.1rem;margin:0 0 12px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px}
+.card{background:#fff;border:1px solid #dfe6f3;border-radius:16px;padding:20px;margin-bottom:16px}
+label{display:block;font-size:.8rem;font-weight:600;margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid #cfd8ea;border-radius:10px;background:#fff}
+textarea{min-height:80px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 18px;cursor:pointer;background:#1d5fd1;color:#fff}
+button.sec{background:#e8eefb;color:#1d5fd1}button.del{background:#fde8e8;color:#c0392b}
+.msg{font-size:.85rem;margin-top:8px;color:#1b6b4a}.msg.err{color:#c0392b}
+.item{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #eef2fa}
+.item img,.ph{width:56px;height:56px;border-radius:10px;object-fit:cover;background:#e8eefb;flex:none}
+.item div{flex:1;min-width:0}.item small{color:#6b6b6b}
+#prev{max-width:140px;border-radius:10px;margin-top:8px;display:none}
+.hide{display:none}
+button.link{background:none;color:#1d5fd1;padding:4px 0}button:disabled{opacity:.6}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div id="login" class="card hide" style="max-width:380px;margin:60px auto">
+<h1 id="at">Owner login</h1>
+<div id="fe"><label for="em">Email</label><input id="em" type="email" autocomplete="username"></div>
+<div id="fp"><label for="pw" id="pwl">Password</label><input id="pw" type="password" autocomplete="current-password"></div>
+<div id="fc" class="hide"><label for="pw2">Repeat password</label><input id="pw2" type="password" autocomplete="new-password"></div>
+<p><button id="lb">Log in</button></p>
+<div class="msg" id="lm" role="status"></div>
+<p><button class="link" id="l1">Forgot password?</button><br><button class="link" id="l2">Create account</button></p>
+</div>
+
+<div id="app" class="hide">
+<div class="top"><h1>Shop admin</h1><div><a href="index.html" target="_blank">View shop</a> &nbsp; <button class="sec" id="lo">Log out</button></div></div>
+
+<div class="card">
+<h2>Shop settings</h2>
+<div class="row">
+<div><label>Shop name</label><input id="sn"></div>
+<div><label>WhatsApp number (orders go here)</label><input id="wa" placeholder="0757805692 or 254757805692" inputmode="tel"></div>
+</div>
+<p><button id="ss">Save settings</button></p><div class="msg" id="sm"></div>
+</div>
+
+<div class="card">
+<h2 id="ft">Add a product</h2>
+<label>Name</label><input id="pn" maxlength="80">
+<div class="row">
+<div><label>Category</label><select id="pc"><option value="phones">Phones</option><option value="computers">Computers</option><option value="audio">TV &amp; Audio</option><option value="accessories">Accessories</option></select></div>
+<div><label>Type (e.g. Smartphone, Laptop)</label><input id="pl" maxlength="30"></div>
+<div><label>Price (KES)</label><input id="pp" type="number" min="0" inputmode="numeric"></div>
+<div><label>Old price (optional, shows a discount)</label><input id="po" type="number" min="0" inputmode="numeric"></div>
+<div><label>Stock quantity (empty = not tracked)</label><input id="pk" type="number" min="0" inputmode="numeric"></div>
+<div><label>Options (e.g. 128GB, 256GB, Black)</label><input id="pz" maxlength="60"></div>
+</div>
+<label>Badge (optional, e.g. New, Sale, Bestseller)</label><input id="pb" maxlength="20">
+<label>Details</label><textarea id="pd" maxlength="400"></textarea>
+<label>Product photo</label><input id="pi" type="file" accept="image/*"><img id="prev" alt="">
+<p><button id="pbtn">Save product</button> <button class="sec hide" id="pcx">Cancel edit</button></p>
+<div class="msg" id="pm"></div>
+</div>
+
+<div class="card"><h2>Your products</h2><div id="list"></div></div>
+</div>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)},sb,items=[],editId=null,editImg=null;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function say(id,t,err){var m=$(id);m.textContent=t;m.className='msg'+(err?' err':'')}
+function show(on){$('login').classList.toggle('hide',on);$('app').classList.toggle('hide',!on)}
+function phone(v){var d=String(v).replace(/\D/g,'');if(d[0]==='0')d='254'+d.slice(1);return d}
+function shrink(file){return new Promise(function(ok,no){var im=new Image(),u=URL.createObjectURL(file);
+im.onload=function(){var s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;
+c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?ok(b):no()},'image/jpeg',.82)};
+im.onerror=no;im.src=u})}
+
+async function boot(){
+if(typeof SUPABASE_URL==='undefined'||SUPABASE_URL.indexOf('YOUR')>-1){show(false);say('lm','Set your Supabase details in config.js first.',1);return}
+var h=new URLSearchParams(location.hash.slice(1)),recovery=h.get('type')==='recovery',linkErr=h.get('error_description');
+if(!window.supabase){show(false);say('lm','The login library did not load. Check your connection or ad blocker, then refresh.',1);return}
+sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+var s=await sb.auth.getSession();
+if(recovery&&s.data.session){show(false);setMode('reset')}
+else if(s.data.session)enter();
+else{show(false);if(linkErr)say('lm',linkErr+'. Request a new link.',1)}}
+
+async function enter(){
+var a=await sb.rpc('is_admin');
+if(a.error||a.data!==true){if(!a.error)await sb.auth.signOut();show(false);setMode('login');
+say('lm',a.error?'Could not check access: '+a.error.message:'This account is not the shop owner, so it cannot manage the shop.',1);return}
+show(true);
+var s=await sb.from('settings').select('*').eq('id',1).maybeSingle();
+if(s.data){$('sn').value=s.data.shop_name||'';$('wa').value=s.data.whatsapp||''}
+refresh()}
+
+var mode='login';
+function setMode(m){mode=m;
+$('at').textContent={login:'Owner login',signup:'Create account',forgot:'Reset password',reset:'Choose a new password'}[m];
+$('lb').textContent={login:'Log in',signup:'Create account',forgot:'Send reset link',reset:'Save new password'}[m];
+$('fe').classList.toggle('hide',m==='reset');$('fp').classList.toggle('hide',m==='forgot');
+$('fc').classList.toggle('hide',m!=='signup'&&m!=='reset');
+$('pwl').textContent=m==='reset'?'New password':'Password';
+$('pw').autocomplete=m==='login'?'current-password':'new-password';
+$('pw').value=$('pw2').value='';say('lm','');
+$('l1').classList.toggle('hide',m!=='login');$('l2').classList.toggle('hide',m==='reset');
+$('l2').textContent=m==='login'?'Create account':'Back to log in'}
+$('l1').onclick=function(){setMode('forgot')};
+$('l2').onclick=function(){setMode(mode==='login'?'signup':'login')};
+$('lb').onclick=async function(){
+if(!sb)return;
+var em=$('em').value.trim(),pw=$('pw').value,back=location.origin+location.pathname,b=this,r;
+if(mode!=='reset'&&!em){say('lm','Enter your email.',1);return}
+if(mode==='signup'||mode==='reset'){
+if(pw.length<8){say('lm','Use at least 8 characters.',1);return}
+if(pw!==$('pw2').value){say('lm','The passwords do not match.',1);return}}
+b.disabled=true;
+try{
+if(mode==='login'){r=await sb.auth.signInWithPassword({email:em,password:pw});
+if(r.error)say('lm',/confirm/i.test(r.error.message)?'Confirm your email first. Check your inbox.':'Wrong email or password.',1);else{$('pw').value='';await enter()}}
+else if(mode==='signup'){r=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:back}});
+if(r.error)say('lm',r.error.message,1);else if(r.data.session)await enter();else{setMode('login');say('lm','Check your email to confirm your account. If you already have one, log in or reset your password.')}}
+else if(mode==='forgot'){r=await sb.auth.resetPasswordForEmail(em,{redirectTo:back});
+if(r.error)say('lm',r.error.message,1);else say('lm','If that email has an account, a reset link is on its way.')}
+else{r=await sb.auth.updateUser({password:pw});
+if(r.error)say('lm',r.error.message,1);else{history.replaceState(null,'',location.pathname);setMode('login');await enter()}}
+}catch(e){say('lm','Something went wrong. Check your connection.',1)}
+b.disabled=false};
+$('lo').onclick=async function(){await sb.auth.signOut();show(false)};
+
+$('ss').onclick=async function(){
+var w=phone($('wa').value);
+if(w.length<11||w.length>15){say('sm','Enter a valid number, e.g. 0757805692.',1);return}
+var r=await sb.from('settings').upsert({id:1,shop_name:$('sn').value.trim(),whatsapp:w});
+if(r.error){say('sm','Could not save: '+r.error.message,1);return}
+$('wa').value=w;say('sm','Saved. Orders will go to +'+w+'.')};
+
+async function refresh(){
+var r=await sb.from('products').select('*').order('created_at',{ascending:false});
+if(r.error){$('list').textContent='Could not load products.';return}
+items=r.data;
+$('list').innerHTML=items.length?items.map(function(p){
+return '<div class="item">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="">':'<div class="ph"></div>')+
+'<div><b>'+esc(p.name)+'</b><br><small>'+esc(p.category)+' · KES '+Number(p.price).toLocaleString('en-KE')+(p.stock==null?'':' · Stock: '+p.stock)+'</small></div>'+
+'<button class="sec" data-e="'+p.id+'">Edit</button><button class="del" data-d="'+p.id+'">Delete</button></div>'}).join(''):'<p>No products yet. Add your first one above.</p>'}
+
+function reset(){editId=null;editImg=null;['pn','pl','pp','po','pk','pz','pb','pd','pi'].forEach(function(i){$(i).value=''});
+$('pc').value='phones';$('prev').style.display='none';$('ft').textContent='Add a product';$('pcx').classList.add('hide')}
+$('pcx').onclick=reset;
+$('pi').onchange=function(){var f=this.files[0];if(f){$('prev').src=URL.createObjectURL(f);$('prev').style.display='block'}};
+
+$('pbtn').onclick=async function(){
+var n=$('pn').value.trim(),p=parseFloat($('pp').value);
+if(!n||isNaN(p)||p<0){say('pm','Name and price are required.',1);return}
+var b=this;b.disabled=true;say('pm','Saving…');
+try{
+var url=editImg,f=$('pi').files[0];
+if(f){var blob=await shrink(f),path=crypto.randomUUID()+'.jpg';
+var u=await sb.storage.from('product-images').upload(path,blob,{contentType:'image/jpeg'});
+if(u.error)throw u.error;url=sb.storage.from('product-images').getPublicUrl(path).data.publicUrl}
+var row={name:n,category:$('pc').value,label:$('pl').value.trim()||null,price:p,old_price:parseFloat($('po').value)||null,stock:$('pk').value===''?null:parseInt($('pk').value,10),sizes:$('pz').value.trim()||null,badge:$('pb').value.trim()||null,description:$('pd').value.trim()||null,image_url:url||null};
+var r=editId?await sb.from('products').update(row).eq('id',editId):await sb.from('products').insert(row);
+if(r.error)throw r.error;
+reset();say('pm','Product saved.');refresh()}
+catch(e){say('pm','Could not save: '+(e.message||'check your connection'),1)}
+b.disabled=false};
+
+$('list').onclick=async function(e){
+var t=e.target,id=t.dataset.e||t.dataset.d;if(!id)return;
+var p=items.filter(function(x){return String(x.id)===String(id)})[0];if(!p)return;
+if(t.dataset.d){if(!confirm('Delete "'+p.name+'"?'))return;
+var r=await sb.from('products').delete().eq('id',id);
+if(r.error){say('pm','Could not delete: '+r.error.message,1);return}
+if(p.image_url){var k=p.image_url.split('/product-images/')[1];if(k)await sb.storage.from('product-images').remove([k])}
+refresh();return}
+editId=id;editImg=p.image_url;$('pn').value=p.name;$('pc').value=p.category;$('pl').value=p.label||'';$('pp').value=p.price;$('po').value=p.old_price||'';$('pk').value=p.stock==null?'':p.stock;$('pz').value=p.sizes||'';$('pb').value=p.badge||'';$('pd').value=p.description||'';
+if(p.image_url){$('prev').src=p.image_url;$('prev').style.display='block'}
+$('ft').textContent='Edit product (leave photo empty to keep it)';$('pcx').classList.remove('hide');window.scrollTo({top:0,behavior:'smooth'})};
+boot().catch(function(e){show(false);say('lm','The admin page could not start: '+((e&&e.message)||e)+'. Check config.js and your connection, then refresh.',1)});
+</script>
+</body>
+</html>

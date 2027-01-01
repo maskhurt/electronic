@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HE STEP – Electronics</title>
+<meta name="claude:search" content="A storefront for an electronics shop. Visitors filter a catalogue of phones, computers, TV and audio gear and accessories priced in Kenyan shillings, ask a chat about stock, leave reviews and order through WhatsApp.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff;--surface:#f5f8fe;--text:#1b1b1b;--muted:#6b6b6b;--accent:#1d5fd1;--accent2:#c99700;--line:#dfe6f3;--font:"Poppins",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121212;--surface:#1c1c1c;--text:#f2efe9;--muted:#a09b92;--accent:#5b9bff;--accent2:#e0b030;--line:#2e2e2e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121212;--surface:#1c1c1c;--text:#f2efe9;--muted:#a09b92;--accent:#5b9bff;--accent2:#e0b030;--line:#2e2e2e;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font-weight:800;font-size:1.25rem;letter-spacing:-.5px}.logo span{color:var(--accent)}
+nav a{margin-left:20px;font-size:.9rem;color:var(--muted)}nav a:hover{color:var(--text)}
+.hero{padding:56px 0 40px;display:grid;gap:32px;grid-template-columns:1.1fr .9fr;align-items:center}
+.tag{display:inline-block;background:var(--accent);color:#fff;font-size:.75rem;font-weight:600;padding:4px 12px;border-radius:99px;letter-spacing:.5px}
+h1{font-size:clamp(2.2rem,6vw,3.8rem);line-height:1.05;margin:16px 0;letter-spacing:-1.5px}
+h1 em{font-style:normal;color:var(--accent2)}
+.hero p{color:var(--muted);max-width:46ch}
+.btn{display:inline-block;background:var(--text);color:var(--bg);padding:12px 24px;border-radius:99px;font-weight:600;font-size:.9rem;margin:8px 10px 0 0;border:2px solid var(--text)}
+.btn.alt{background:transparent;color:var(--text)}
+.art{aspect-ratio:4/5;border-radius:28px;background:var(--line) center/cover;position:relative;overflow:hidden}
+.art::after{content:"NEW\AARRIVALS";white-space:pre;position:absolute;left:20px;bottom:16px;color:#fff;font-weight:800;font-size:1.4rem;line-height:1.1}
+.strip{display:flex;gap:24px;flex-wrap:wrap;padding:18px 0;border-block:1px solid var(--line);color:var(--muted);font-size:.85rem;justify-content:space-between}
+h2{font-size:1.8rem;margin:48px 0 16px;letter-spacing:-.5px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.filters button{font:inherit;font-size:.85rem;padding:8px 18px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer}
+.filters button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s}
+.card:hover{transform:translateY(-4px)}
+.img{aspect-ratio:4/5;position:relative;overflow:hidden;background:var(--line)}.img img{width:100%;height:100%;object-fit:cover;display:block}
+.badge{position:absolute;top:12px;left:12px;z-index:1;background:#e0b030;color:#1b1b1b;font-size:.7rem;font-weight:700;padding:3px 10px;border-radius:99px}
+.info{padding:14px 16px 18px;display:flex;flex-direction:column;gap:4px;flex:1}
+.info small{color:var(--muted);text-transform:uppercase;letter-spacing:.8px;font-size:.7rem}
+.info h3{margin:0;font-size:1rem}
+.price{font-weight:700;color:var(--accent);margin-top:auto;padding-top:8px}
+.price s{color:var(--muted);font-weight:400;font-size:.85rem;margin-left:6px}
+.order{margin-top:10px;text-align:center;background:#25d366;color:#fff;font-weight:600;font-size:.85rem;padding:9px;border-radius:12px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px}
+.box b{display:block;font-size:1.6rem;margin-bottom:6px}
+.cta{margin:56px 0;background:var(--accent);color:#fff;border-radius:28px;padding:40px 28px;text-align:center}
+.cta h2{margin:0 0 8px}.cta .btn{background:#fff;color:#111;border-color:#fff}
+.sw{display:flex;gap:6px}.sw button{width:20px;height:20px;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0;transition:transform .15s}.sw button:hover{transform:scale(1.2)}.sw button.on{box-shadow:0 0 0 2px var(--text)}
+.rgrid{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:start}
+.rv{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}.rv p{margin:6px 0 0;overflow-wrap:anywhere}.rh{display:flex;justify-content:space-between;gap:8px}.rh span,.stars button.on{color:#f5a623}.rv small,.mut{color:var(--muted)}
+.rsum{font-weight:600;margin-bottom:12px;color:var(--accent)}
+.rform{display:flex;flex-direction:column;gap:10px}.rform h3{margin:0}.rform input,.rform select,.rform textarea{font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);width:100%}.rform textarea{min-height:90px;resize:vertical}.rform .btn{margin:0;cursor:pointer;font-family:inherit}
+.stars{display:flex;gap:2px}.stars button{background:none;border:0;font-size:1.8rem;color:var(--line);cursor:pointer;padding:0 2px}
+@media(max-width:760px){.rgrid{grid-template-columns:1fr}}
+footer{border-top:1px solid var(--line);padding:28px 0;font-size:.85rem;color:var(--muted)}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center}
+.made{font-weight:600;color:var(--text)}.made span{color:var(--accent);letter-spacing:1px}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:32px}.art{font-size:5rem;order:-1;aspect-ratio:16/10}nav a:not(:last-child){display:none}}
+.desc{margin:0;color:var(--muted);font-size:.85rem}
+.stk{font-size:.75rem;font-weight:600;color:#1b8a5a}.stk.low{color:#b45309}.stk.out{color:#c0392b}
+.cb{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;background:var(--accent);color:#fff;border:0;border-radius:99px;padding:12px 18px;font:600 .9rem var(--font);cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.cp{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:20;width:min(360px,calc(100vw - 32px));height:min(480px,calc(100% - 140px));background:var(--bg);border:1px solid var(--line);border-radius:20px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.cp.open{display:flex}
+.ch{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--accent);color:#fff}.ch button{background:none;border:0;color:#fff;font-size:1rem;cursor:pointer}
+.cm{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.b{max-width:85%;padding:9px 13px;border-radius:16px;font-size:.88rem;white-space:pre-wrap;overflow-wrap:anywhere}.b.bot{background:var(--surface);border:1px solid var(--line);align-self:flex-start}.b.me{background:var(--accent);color:#fff;align-self:flex-end}
+.cf{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}.cf input{flex:1;min-width:0;font:inherit;padding:9px 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--text)}.cf button{background:var(--accent);color:#fff;border:0;border-radius:99px;padding:0 16px;font:600 .85rem var(--font);cursor:pointer}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+<a class="logo" id="logo" href="#top">HE STEP</a>
+<nav><a href="#shop">Shop</a><a href="#why">Why us</a><a href="#reviews">Reviews</a><a href="#contact">Contact</a></nav><div class="sw" id="sw" role="group" aria-label="Choose theme colour"></div>
+</div></header>
+
+<main id="top" class="wrap">
+<section class="hero">
+<div>
+<span class="tag">LATEST GADGETS</span>
+<h1>Smart tech. <em>Fair</em> prices.</h1>
+<p>Phones, laptops, TVs, audio and accessories for work, study and home, delivered to your door.</p>
+<a class="btn" href="#shop">Shop now</a><a class="btn alt" href="#contact">Order on WhatsApp</a>
+</div>
+<div class="art" id="art" role="img" aria-label="Featured product"></div>
+</section>
+
+<div class="strip"><span>🚚 Nationwide delivery</span><span>💳 Pay on delivery</span><span>🛡️ Ask about warranty</span><span>✅ Order on WhatsApp</span></div>
+
+<section id="shop">
+<h2>Featured products</h2>
+<div class="filters" id="filters">
+<button class="on" data-f="all">All</button><button data-f="phones">Phones</button><button data-f="computers">Computers</button><button data-f="audio">TV &amp; Audio</button><button data-f="accessories">Accessories</button>
+</div>
+<div class="grid" id="grid"></div>
+</section>
+
+<section id="why">
+<h2>Why shop with us</h2>
+<div class="cols">
+<div class="box"><b>100%</b>Carefully selected electronics</div>
+<div class="box"><b>48 hrs</b>Fast delivery in major towns</div>
+<div class="box"><b>Warranty</b>Ask us about cover on any item</div>
+<div class="box"><b>24/7</b>Order any time on WhatsApp</div>
+</div>
+</section>
+
+<section id="reviews">
+<h2>Customer reviews</h2>
+<div class="rsum" id="rsum"></div>
+<div class="rgrid">
+<div id="rlist"></div>
+<div class="box rform">
+<h3>Leave a review</h3>
+<div class="stars" id="stars" role="group" aria-label="Rating"></div>
+<input id="rn" placeholder="Your name" maxlength="40" aria-label="Your name">
+<select id="rp" aria-label="Product"></select>
+<textarea id="rt" placeholder="Share your experience" maxlength="400" aria-label="Your review"></textarea>
+<button class="btn" id="rs">Submit review</button>
+<small class="mut" id="rm"></small>
+</div>
+</div>
+</section>
+
+<section id="contact" class="cta">
+<h2>Ready to upgrade your tech?</h2>
+<p>Message us with the item and model you want. We’ll confirm and deliver.</p>
+<a class="btn" id="cta" href="#contact" target="_blank" rel="noopener">Chat on WhatsApp</a>
+</section>
+</main>
+
+<footer><div class="wrap foot">
+<div>© 2026 <span id="fname">HE STEP</span>. All rights reserved.</div>
+<div class="made">Made by <span>AFRICTECH</span></div>
+</div></footer>
+
+<button id="cb" class="cb" aria-label="Ask about stock">💬 Ask about stock</button>
+<div id="cp" class="cp" role="dialog" aria-label="Stock assistant"><div class="ch"><b>Stock assistant</b><button id="cx" aria-label="Close">✕</button></div><div id="cm" class="cm"></div><div class="cf"><input id="ci" placeholder="e.g. Do you have 128GB phoners?" maxlength="300" aria-label="Your question"><button id="cs">Send</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+var P=[],WA='',g=document.getElementById('grid');
+function fmt(n){return 'KES '+Number(n).toLocaleString('en-KE')}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function note(t){g.innerHTML='';var p=document.createElement('p');p.className='mut';p.textContent=t;g.appendChild(p)}
+function render(f){
+var L=P.filter(function(p){return f==='all'||p.cat===f});
+if(!L.length){note('No products to show yet.');return}
+g.innerHTML='';
+L.forEach(function(p){
+var d=document.createElement('article');d.className='card';
+d.innerHTML='<div class="img">'+(p.badge?'<span class="badge">'+esc(p.badge)+'</span>':'')+(p.img?'<img loading="lazy" alt="'+esc(p.name)+'" src="'+esc(p.img)+'">':'')+'</div>'+
+'<div class="info"><small>'+esc(p.label||p.cat)+'</small><h3>'+esc(p.name)+'</h3>'+(p.desc?'<p class="desc">'+esc(p.desc)+'</p>':'')+(p.sizes?'<p class="desc">Options: '+esc(p.sizes)+'</p>':'')+
+'<div class="price">'+fmt(p.price)+(p.old?'<s>'+fmt(p.old)+'</s>':'')+'</div>'+(p.stock==null?'':p.stock===0?'<div class="stk out">Sold out</div>':p.stock<=5?'<div class="stk low">Only '+p.stock+' left</div>':'<div class="stk">In stock</div>')+
+(WA&&p.stock!==0?'<a class="order" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+encodeURIComponent('Hello, I\u2019d like to order: '+p.name+' ('+fmt(p.price)+')'+(p.sizes?'. Options listed: '+p.sizes+'. I want: ':''))+'">Order on WhatsApp</a>':'')+'</div>';
+g.appendChild(d)})}
+document.getElementById('filters').addEventListener('click',function(e){
+var b=e.target.closest('button');if(!b)return;
+document.querySelectorAll('#filters button').forEach(function(x){x.classList.remove('on')});
+b.classList.add('on');render(b.dataset.f)});
+var T=[['Blue','#1d5fd1'],['Navy','#0f3b8c'],['Gold','#b8860b'],['Forest','#1b8a5a'],['Rose','#d6336c'],['Sunset','#e4572e']];
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null}
+var sw=document.getElementById('sw');
+function setTheme(c,save){document.documentElement.style.setProperty('--accent',c);if(save)ls('ss_theme',c);[].forEach.call(sw.children,function(b){b.classList.toggle('on',b.dataset.c===c)})}
+T.forEach(function(t){var b=document.createElement('button');b.dataset.c=t[1];b.style.background=t[1];b.title=t[0];b.setAttribute('aria-label',t[0]+' colour');b.onclick=function(){setTheme(t[1],true)};sw.appendChild(b)});
+var sv=ls('ss_theme');if(sv&&/^#[0-9a-f]{6}$/i.test(sv))setTheme(sv,false);else sw.children[0].classList.add('on');
+var R=[];try{R=JSON.parse(ls('ss_reviews')||'[]')}catch(e){}if(!Array.isArray(R))R=[];
+var rate=0,stars=document.getElementById('stars'),rl=document.getElementById('rlist'),rsum=document.getElementById('rsum'),rp=document.getElementById('rp');
+function paint(n){[].forEach.call(stars.children,function(s,i){s.classList.toggle('on',i<n)})}
+for(var i=1;i<=5;i++){(function(i){var s=document.createElement('button');s.textContent='★';s.setAttribute('aria-label',i+' star'+(i>1?'s':''));s.onclick=function(){rate=i;paint(i)};s.onmouseenter=function(){paint(i)};stars.appendChild(s)})(i)}
+stars.onmouseleave=function(){paint(rate)};
+function fillRp(){rp.innerHTML='';P.forEach(function(p){var o=document.createElement('option');o.textContent=p.name;rp.appendChild(o)})}
+function sr(n){return '★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n)}
+function el(tag,txt,cls){var e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;return e}
+function showR(){rl.innerHTML='';
+if(!R.length){rl.appendChild(el('p','No reviews yet. Be the first to share your experience!','mut'));rsum.textContent='';return}
+var t=0;R.forEach(function(r){t+=r.s});rsum.textContent=(t/R.length).toFixed(1)+' ★ average from '+R.length+' review'+(R.length>1?'s':'');
+R.slice().reverse().forEach(function(r){var d=el('div','','rv'),h=el('div','','rh');h.appendChild(el('b',r.n));h.appendChild(el('span',sr(r.s)));d.appendChild(h);d.appendChild(el('small',r.p+' · '+r.d));d.appendChild(el('p',r.t));rl.appendChild(d)})}
+document.getElementById('rs').onclick=function(){
+var n=document.getElementById('rn'),t=document.getElementById('rt'),m=document.getElementById('rm');
+if(!rate||!n.value.trim()||!t.value.trim()){m.textContent='Please add a star rating, your name and a comment.';return}
+R.push({n:n.value.trim(),t:t.value.trim(),s:rate,p:rp.value,d:new Date().toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'})});
+if(R.length>50)R.shift();ls('ss_reviews',JSON.stringify(R));
+n.value='';t.value='';rate=0;paint(0);m.textContent='Thank you for your review!';showR()};
+showR();
+async function load(){
+if(typeof SUPABASE_URL==='undefined'||SUPABASE_URL.indexOf('YOUR')>-1){note('Shop is being set up. Please check back soon.');return}
+try{
+var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+var s=await sb.from('settings').select('*').eq('id',1).maybeSingle();
+if(s.data){WA=String(s.data.whatsapp||'').replace(/\D/g,'');if(WA.charAt(0)==='0')WA='254'+WA.slice(1);
+if(s.data.shop_name){document.getElementById('logo').textContent=s.data.shop_name;document.getElementById('fname').textContent=s.data.shop_name;document.title=s.data.shop_name+' \u2013 Electronics'}}
+var r=await sb.from('products').select('*').order('created_at',{ascending:false});
+if(r.error)throw r.error;
+P=r.data.map(function(x){return{name:x.name,cat:x.category,img:x.image_url,label:x.label,price:x.price,old:x.old_price,badge:x.badge,desc:x.description,stock:x.stock,sizes:x.sizes}});
+var c=document.getElementById('cta');c.href=WA?'https://wa.me/'+WA+'?text='+encodeURIComponent('Hello, I\u2019d like to order'):'#contact';
+var first=P.filter(function(p){return p.img})[0];
+if(first)document.getElementById('art').style.backgroundImage='linear-gradient(transparent 55%,rgba(0,0,0,.6)),url('+JSON.stringify(first.img)+')';
+fillRp();render('all')}
+catch(e){note('Could not load products. Please refresh the page.')}}
+var H=[],busy=false,cp=document.getElementById('cp'),cm=document.getElementById('cm'),ci=document.getElementById('ci');
+function bub(w,t){var d=document.createElement('div');d.className='b '+w;d.textContent=t;cm.appendChild(d);cm.scrollTop=cm.scrollHeight;return d}
+document.getElementById('cb').onclick=function(){cp.classList.toggle('open');if(cp.classList.contains('open')){if(!cm.children.length)bub('bot','Hi! Ask me what is in stock, prices or specs.');ci.focus()}};
+document.getElementById('cx').onclick=function(){cp.classList.remove('open')};
+async function send(){var t=ci.value.trim();if(!t||busy)return;ci.value='';bub('me',t);H.push({role:'user',content:t});busy=true;var w=bub('bot','Checking stock\u2026');
+try{var r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:H.slice(-10)})});var j=await r.json();if(!r.ok)throw 0;w.textContent=j.reply;H.push({role:'assistant',content:j.reply})}
+catch(e){w.textContent='Sorry, I cannot check stock right now. Please message us on WhatsApp.';H.pop()}
+busy=false;cm.scrollTop=cm.scrollHeight}
+document.getElementById('cs').onclick=send;ci.onkeydown=function(e){if(e.key==='Enter')send()};
+load();
+</script>
+</body>
+</html>
